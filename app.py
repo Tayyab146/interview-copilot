@@ -51,7 +51,30 @@ def box(n,size=10):
     b.pack(fill='both',expand=size>10)
     return b
 
+out=None
+copy_timer=None
+
+def copy_response():
+    global copy_timer
+    text=out.get('1.0','end-1c')
+    if not text:
+        return
+    if copy_timer:
+        root.after_cancel(copy_timer)
+    try:
+        root.clipboard_clear()
+        root.clipboard_append(text)
+        copy_button.config(text='Copied!')
+    except tk.TclError:
+        copy_button.config(text='Retry')
+    copy_timer=root.after(1400,lambda:copy_button.config(text='Copy'))
+
 def write(b,s,clear=False):
+    if b is out:
+        if clear:
+            copy_button.config(state='disabled',text='Copy')
+        elif s:
+            copy_button.config(state='normal')
     b.config(state='normal')
     if clear:
         b.delete('1.0','end')
@@ -66,6 +89,8 @@ def generate(style=None):
     global reply
     if style:
         mode.set(style)
+        for name,control in styles.items():
+            control.config(fg=mint if name==style else ink)
     if not any(r==e.REMOTE for r,t in history):
         return
     reply.set()
@@ -160,9 +185,13 @@ label(row(),'CONVERSATION')
 log=box(5)
 write(log,'')
 controls=row()
+styles={}
 for m in e.MODES:
-    button(controls,m,lambda x=m:generate(x))
-tk.Label(controls,textvariable=mode,bg=bg,fg=mint).pack(side='right')
+    styles[m]=button(controls,m,lambda x=m:generate(x))
+styles[mode.get()].config(fg=mint)
+copy_button=tk.Button(controls,text='Copy',width=8,command=copy_response,
+                      bg=mint,fg=bg,relief='flat',state='disabled')
+copy_button.pack(side='right')
 out=box(7,13)
 write(out,'Type a practice question below or start listening. Only interviewer turns trigger suggestions. Your profile and recent conversation go to OpenAI with each request.')
 bottom=row()
