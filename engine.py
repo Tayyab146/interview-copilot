@@ -1,3 +1,4 @@
+import voices
 import io, wave, re
 from collections import deque
 from threading import Thread
@@ -83,11 +84,12 @@ def client(key):
                       timeout=180,max_retries=0)
     return OpenAI(api_key=key, timeout=25, max_retries=0)
 
-def capture(stop, emit, key):
+def capture(stop, emit, key, mode=voices.SPLIT):
     import contextlib
     jobs = Queue(maxsize=8)
     def reader(stream, role, rate, channels):
-        gate = Gate(180 if role == REMOTE else 350)
+        threshold = 180 if role == REMOTE else 350
+        gate = Gate(threshold)
         try:
             while not stop.is_set():
                 raw = stream.read(rate//20,exception_on_overflow=False)
@@ -95,7 +97,7 @@ def capture(stop, emit, key):
                     raw = memoryview(raw).cast('h')[::channels].tobytes()
                 chunk = gate.feed(raw)
                 if chunk:
-                    jobs.put_nowait((role,wav(chunk,rate)))
+                    jobs.put_nowait((role,chunk,rate,threshold))
         except Exception as err:
             emit('error','Audio interrupted • '+type(err).__name__)
             stop.set()
@@ -109,9 +111,18 @@ def capture(stop, emit, key):
             api = client(key)
         if stop.is_set():
             return
+        matcher = None
+        if mode != voices.SPLIT:
+            emit('live','Loading voice model…')
+            try:
+                matcher = voices.Matcher(voices.load())
+            except Exception as exc:
+                emit('error','Voice model unavailable. Check internet and sherpa-onnx installation. '+type(exc).__name__)
+                return
+        if stop.is_set():
+            return
         with pa.PyAudio() as p, contextlib.ExitStack() as stack:
-            devices = [(REMOTE,p.get_default_wasapi_loopback()),
-                       (LOCAL,p.get_default_input_device_info())]
+            devices = voices.devices(p,mode)
             sources = []
             for role,d in devices:
                 rate, channels = int(d['defaultSampleRate']),int(d['maxInputChannels'])
@@ -122,16 +133,25 @@ def capture(stop, emit, key):
             threads = [Thread(target=reader,args=a,daemon=True) for a in sources]
             for t in threads:
                 t.start()
-            emit('live','● Listening   /   System + mic')
+            emit('live','● Candidate alone • speak 6–10s' if matcher else '● Listening • separate')
             try:
                 from queue import Empty
                 while not stop.is_set():
                     try:
-                        role,data = jobs.get(timeout=.2)
+                        role,chunk,rate,threshold = jobs.get(timeout=.2)
                     except Empty:
                         continue
                     if stop.is_set():
                         break
+                    if matcher:
+                        role = matcher.identify(chunk,rate,threshold)
+                        if role is None:
+                            emit('live','● Voice ready • listening' if matcher.reference is not None
+                                 else '● Retry • candidate alone 6–10s')
+                            continue
+                    if stop.is_set():
+                        break
+                    data = wav(chunk,rate)
                     if key is None:
                         segments,_ = speech.transcribe(io.BytesIO(data),language='en',beam_size=1)
                         text = ' '.join(s.text for s in segments)

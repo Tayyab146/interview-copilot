@@ -1,3 +1,4 @@
+import voices
 import os, tkinter as tk
 from tkinter.scrolledtext import ScrolledText
 from threading import Event
@@ -6,7 +7,7 @@ import engine as e
 
 root=tk.Tk()
 root.title("Interview Copilot   /   DevOps + HPC")
-root.geometry("560x680")
+root.geometry("610x740")
 root.minsize(490,540)
 root.attributes('-topmost',True)
 bg,card,ink,mint='#101824','#1c2a3b','#eef4ff','#6de4c1'
@@ -21,8 +22,8 @@ def credential():
 def switch():
     reset()
     field.config(state='disabled' if local.get() else 'normal')
-    notice.set('Everyone agrees to AI assistance and local mic + system audio processing.' if local.get()
-               else 'Everyone agrees to AI assistance and sending audio, profile and transcript to OpenAI.')
+    notice.set('Everyone agrees to local voice matching and AI assistance.' if local.get()
+               else 'Everyone agrees to local voice matching, AI help and sending audio, profile and transcript to OpenAI.')
     write(out,'Local • Start Ollama and run ollama pull qwen2.5:3b. First listen downloads the speech model.' if local.get()
           else 'Cloud • Enter an OpenAI API key. Audio, context and questions are sent to OpenAI.',True)
 
@@ -99,7 +100,7 @@ def generate(style=None):
         write(out,'Enter an OpenAI API key above to get suggestions.',True)
         return
     write(out,'',True)
-    if local.get(): status.set('Local • Listening' if audio else 'Local • Audio off')
+    if local.get() and not audio: status.set('Local • Audio off')
     context='Candidate facts and job description:\n'+profile.get('1.0','end')[:15000]
     context+='\nConversation:\n'+'\n'.join(r+': '+t for r,t in history[-24:])
     e.launch(e.answer,credential(),mode.get(),context,send(reply),reply)
@@ -121,6 +122,7 @@ def halt():
         audio.set()
     audio=None
     reply.set()
+    picker.config(state='normal')
     toggle.config(text='Start listening')
     status.set('Idle   /   Audio off')
 
@@ -135,10 +137,11 @@ def global_start():
     if not consent.get() or credential() == '':
         status.set('Add key and confirm consent')
         return
+    picker.config(state='disabled')
     audio=Event()
     toggle.config(text='Stop')
     status.set('Opening devices…')
-    e.launch(e.capture,audio,send(audio),credential())
+    e.launch(e.capture,audio,send(audio),credential(),source.get())
 
 def reset():
     halt()
@@ -155,7 +158,7 @@ def poll():
         if src is reply and not src.is_set() and k=='token':
             write(out,v)
         elif src is audio:
-            if k in (e.LOCAL,e.REMOTE):
+            if k in (e.LOCAL,e.REMOTE,voices.UNKNOWN):
                 turn(k,v)
             elif k=='live':
                 status.set(v)
@@ -175,10 +178,17 @@ field=tk.Entry(config,textvariable=key,show='•',bg=card,fg=ink,insertbackgroun
 field.pack(side='left',fill='x',expand=True)
 button(config,'Reset',reset)
 toggle=button(config,'Start listening',start)
+source=tk.StringVar(value=voices.SYSTEM)
+inputs=row()
+label(inputs,'Audio   ')
+picker=tk.OptionMenu(inputs,source,*voices.MODES)
+picker.config(bg=card,fg=ink,highlightthickness=0)
+picker.pack(side='left')
+label(inputs,'  Shared audio • candidate speaks first')
 consent=tk.BooleanVar()
 notice=tk.StringVar()
 tk.Checkbutton(root,textvariable=notice,
-               variable=consent,bg=bg,fg=ink,selectcolor=card,wraplength=450).pack(anchor='w')
+               command=lambda: None if consent.get() else halt(),variable=consent,bg=bg,fg=ink,selectcolor=card,wraplength=450).pack(anchor='w')
 label(row(),'CANDIDATE FACTS + JOB DESCRIPTION    /    optional')
 profile=box(2)
 label(row(),'CONVERSATION')
