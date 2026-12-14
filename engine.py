@@ -1,4 +1,4 @@
-import io, wave, re, audioop
+import io, wave, re
 from collections import deque
 from threading import Thread
 from queue import Queue
@@ -28,7 +28,8 @@ class Gate:
         self.quiet = self.voiced = 0
 
     def feed(self, block):
-        active = audioop.rms(block, 2) >= self.threshold
+        samples = memoryview(block).cast("h")
+        active = bool(samples) and sum(x*x for x in samples) >= len(samples)*self.threshold**2
         if not self.frames:
             if not active:
                 self.lead.append(block)

@@ -1,6 +1,6 @@
 # Interview Copilot • Windows MVP
 
-Install 64-bit Python 3.12 with Tk and the Python launcher on Windows 10/11. Extract the ZIP and double-click start.cmd. It installs dependencies into .venv. Use Python 3.12 because audioop was removed in 3.13.
+Install 64-bit Python 3.12 or 3.13 with Tk and the Python launcher on Windows 10/11. Extract the ZIP and double-click start.cmd. It installs dependencies into .venv. The launcher tries python on PATH first, then py -3.13 and py -3.12.
 
 Enter a billed OpenAI API key in the masked field or set OPENAI_API_KEY locally. Never commit keys. Paste relevant resume and job facts. Type "Why did NCCL fall back to TCP?" and press Enter. Select Short, Deep or Commands to regenerate. Reset between candidates. Close to clear the key.
 
@@ -12,4 +12,4 @@ The app sends English speech clips to OpenAI and includes profile text and up to
 
 ## Development
 
-Run python -m unittest -v under Python 3.12. For an optional Windows executable run .venv\\Scripts\\python -m pip install pyinstaller then .venv\\Scripts\\pyinstaller --onefile --windowed --collect-all pyaudiowpatch --name InterviewCopilot app.py. Test dist/InterviewCopilot.exe before distributing.
+Run python -m unittest -v under Python 3.12 or 3.13. For an optional Windows executable run .venv\\Scripts\\python -m pip install pyinstaller then .venv\\Scripts\\pyinstaller --onefile --windowed --collect-all pyaudiowpatch --name InterviewCopilot app.py. Test dist/InterviewCopilot.exe before distributing.
