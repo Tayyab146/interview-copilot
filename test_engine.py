@@ -36,3 +36,16 @@ class Tests(unittest.TestCase):
         stop.set()
         e.answer('mock','Short','question',emit,stop)
         self.assertEqual(emit.call_count,1)
+
+    def test_quota(self):
+        err=Exception()
+        err.code='insufficient_quota'
+        self.assertIn('billing',e.failure(err,'mock'))
+        err.code='rate_limit_exceeded'
+        self.assertIn('Wait',e.failure(err,'mock'))
+
+    @patch('engine.client')
+    def test_local(self,api):
+        e.answer(None,'Short','question',MagicMock(),Event())
+        api.assert_called_once_with(None)
+        self.assertEqual(api.return_value.chat.completions.create.call_args.kwargs['model'],'qwen2.5:3b')

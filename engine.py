@@ -55,8 +55,32 @@ def wav(data, rate):
 def launch(fn,*args):
     Thread(target=fn,args=args,daemon=True).start()
 
+LOCAL_MODEL = 'qwen2.5:3b'
+
+def failure(err, key):
+    name = type(err).__name__
+    if key is None:
+        if name == 'APIConnectionError':
+            return 'Open Ollama on this PC and retry.'
+        if name == 'NotFoundError':
+            return 'Run ollama pull '+LOCAL_MODEL+' in Command Prompt.'
+        return 'Local mode failed. Check model downloads, devices and RAM. '+name
+    code = getattr(err,'code',None)
+    if code in ('insufficient_quota','billing_hard_limit_reached'):
+        return 'API quota exhausted. Check API billing and project budget or use Local.'
+    if code == 'rate_limit_exceeded' or name == 'RateLimitError' or getattr(err,'status_code',0)==429:
+        if code=='rate_limit_exceeded':
+            return 'API request or token limit reached. Wait before retrying or use Local.'
+        return 'HTTP 429. Check API usage limits and billing or use Local.'
+    return 'Check devices, API access and network. '+name
+
 def client(key):
     from openai import OpenAI
+    if key is None:
+        import httpx
+        return OpenAI(api_key="local",base_url="http://127.0.0.1:11434/v1",
+                      http_client=httpx.Client(trust_env=False,follow_redirects=False),
+                      timeout=180,max_retries=0)
     return OpenAI(api_key=key, timeout=25, max_retries=0)
 
 def capture(stop, emit, key):
@@ -77,7 +101,14 @@ def capture(stop, emit, key):
             stop.set()
     try:
         import pyaudiowpatch as pa
-        api = client(key)
+        if key is None:
+            emit('live','Loading local speech model…')
+            from faster_whisper import WhisperModel
+            speech = WhisperModel('base.en',device='cpu',compute_type='int8')
+        else:
+            api = client(key)
+        if stop.is_set():
+            return
         with pa.PyAudio() as p, contextlib.ExitStack() as stack:
             devices = [(REMOTE,p.get_default_wasapi_loopback()),
                        (LOCAL,p.get_default_input_device_info())]
@@ -101,22 +132,26 @@ def capture(stop, emit, key):
                         continue
                     if stop.is_set():
                         break
-                    result = api.audio.transcriptions.create(model='gpt-4o-mini-transcribe',
-                        file=('turn.wav',data,'audio/wav'),language='en')
-                    if result.text.strip():
-                        emit(role,result.text.strip())
+                    if key is None:
+                        segments,_ = speech.transcribe(io.BytesIO(data),language='en',beam_size=1)
+                        text = ' '.join(s.text for s in segments)
+                    else:
+                        text = api.audio.transcriptions.create(model='gpt-4o-mini-transcribe',
+                            file=('turn.wav',data,'audio/wav'),language='en').text
+                    if text.strip():
+                        emit(role,text.strip())
             finally:
                 stop.set()
                 for t in threads:
                     t.join()
     except Exception as err:
-        emit('error','Check devices, API key and connection • '+type(err).__name__)
+        emit('error',failure(err,key))
     finally:
         emit('ended','')
 
 def answer(key, mode, context, emit, cancel):
     try:
-        stream = client(key).chat.completions.create(model='gpt-4.1-mini',stream=True,
+        stream = client(key).chat.completions.create(model=LOCAL_MODEL if key is None else 'gpt-4.1-mini',stream=True,
             messages=[dict(role='system',content=RULES+' '+MODES[mode]),
                       dict(role='user',content=context)])
         with stream:
@@ -126,4 +161,4 @@ def answer(key, mode, context, emit, cancel):
                 if part.choices:
                     emit('token',part.choices[0].delta.content or '')
     except Exception as err:
-        emit('token','Request failed. Check key, quota and network. '+type(err).__name__)
+        emit('token',failure(err,key))

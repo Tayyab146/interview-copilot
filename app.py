@@ -14,6 +14,18 @@ root.configure(bg=bg,padx=16,pady=12)
 root.option_add('*Font','{Segoe UI} 10')
 events=SimpleQueue()
 history=[]
+local=tk.BooleanVar(value=True)
+def credential():
+    return None if local.get() else key.get().strip()
+
+def switch():
+    reset()
+    field.config(state='disabled' if local.get() else 'normal')
+    notice.set('Everyone agrees to AI assistance and local mic + system audio processing.' if local.get()
+               else 'Everyone agrees to AI assistance and sending audio, profile and transcript to OpenAI.')
+    write(out,'Local • Start Ollama and run ollama pull qwen2.5:3b. First listen downloads the speech model.' if local.get()
+          else 'Cloud • Enter an OpenAI API key. Audio, context and questions are sent to OpenAI.',True)
+
 audio=None
 reply=Event()
 mode=tk.StringVar(value='Speak')
@@ -58,13 +70,14 @@ def generate(style=None):
         return
     reply.set()
     reply=Event()
-    if not key.get().strip():
+    if credential() == '':
         write(out,'Enter an OpenAI API key above to get suggestions.',True)
         return
     write(out,'',True)
+    if local.get(): status.set('Local • Listening' if audio else 'Local • Audio off')
     context='Candidate facts and job description:\n'+profile.get('1.0','end')[:15000]
     context+='\nConversation:\n'+'\n'.join(r+': '+t for r,t in history[-24:])
-    e.launch(e.answer,key.get().strip(),mode.get(),context,send(reply),reply)
+    e.launch(e.answer,credential(),mode.get(),context,send(reply),reply)
 
 def turn(role,text):
     if text.strip():
@@ -94,13 +107,13 @@ def start():
 
 def global_start():
     global audio
-    if not consent.get() or not key.get().strip():
+    if not consent.get() or credential() == '':
         status.set('Add key and confirm consent')
         return
     audio=Event()
     toggle.config(text='Stop')
     status.set('Opening devices…')
-    e.launch(e.capture,audio,send(audio),key.get().strip())
+    e.launch(e.capture,audio,send(audio),credential())
 
 def reset():
     halt()
@@ -123,19 +136,23 @@ def poll():
                 status.set(v)
             elif k in ('ended','error'):
                 halt()
-                status.set(v or 'Audio stopped')
+                status.set('Audio stopped')
+                if v: write(out,v,True)
     root.after(40,poll)
 
 top=row()
 label(top,'COPILOT    /    DEVOPS + HPC')
 tk.Label(top,textvariable=status,bg=bg,fg=ink).pack(side='right')
 config=row()
+tk.Checkbutton(config,text='Local',variable=local,command=switch,bg=bg,fg=mint,selectcolor=card).pack(side='left')
 label(config,'API key   ')
-tk.Entry(config,textvariable=key,show='•',bg=card,fg=ink,insertbackground=ink).pack(side='left',fill='x',expand=True)
+field=tk.Entry(config,textvariable=key,show='•',bg=card,fg=ink,insertbackground=ink)
+field.pack(side='left',fill='x',expand=True)
 button(config,'Reset',reset)
 toggle=button(config,'Start listening',start)
 consent=tk.BooleanVar()
-tk.Checkbutton(root,text='Everyone agrees to AI assistance and sending mic + system audio to OpenAI',
+notice=tk.StringVar()
+tk.Checkbutton(root,textvariable=notice,
                variable=consent,bg=bg,fg=ink,selectcolor=card,wraplength=450).pack(anchor='w')
 label(row(),'CANDIDATE FACTS + JOB DESCRIPTION    /    optional')
 profile=box(2)
@@ -154,5 +171,6 @@ entry.pack(side='left',fill='x',expand=True,ipady=6)
 entry.bind('<Return>',manual)
 button(bottom,'Ask  ↵',manual)
 root.protocol('WM_DELETE_WINDOW',lambda:(halt(),root.destroy()))
+switch()
 poll()
 root.mainloop()

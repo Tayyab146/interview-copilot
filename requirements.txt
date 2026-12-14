@@ -1,2 +1,3 @@
 PyAudioWPatch>=0.2.12.7,<0.3
 openai>=1.75,<3
+faster-whisper>=1.2,<2
