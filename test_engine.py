@@ -49,3 +49,22 @@ class Tests(unittest.TestCase):
         e.answer(None,'Short','question',MagicMock(),Event())
         api.assert_called_once_with(None)
         self.assertEqual(api.return_value.chat.completions.create.call_args.kwargs['model'],'qwen2.5:3b')
+
+class QuestionTests(unittest.TestCase):
+    def test_topic_change(self):
+        history=[(e.REMOTE,q) for q in ('ecc','nccl tests','exp cude programming')]
+        self.assertEqual(e.question_context('',history).splitlines(),
+                         ['Current question (answer this alone):','Describe your experience with CUDA programming'])
+
+    def test_followup(self):
+        history=[(e.REMOTE,'ECC'),(e.REMOTE,'NCCL tests'),(e.LOCAL,'I check bandwidth'),
+                 (e.REMOTE,'How do you verify that?'),(e.REMOTE,'commands?'),
+                 (e.REMOTE,'thanks'),(e.LOCAL,'Okay')]
+        text=e.question_context('Linux admin',history)
+        self.assertNotIn('ECC',text)
+        self.assertIn('NCCL tests',text)
+        self.assertIn('I check bandwidth',text)
+        self.assertTrue(text.endswith('commands?'))
+
+    def test_no_question(self):
+        self.assertFalse(e.question_context('',[(e.LOCAL,'hello'),(e.REMOTE,'ok')]))

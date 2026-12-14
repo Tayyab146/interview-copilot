@@ -92,7 +92,8 @@ def generate(style=None):
         mode.set(style)
         for name,control in styles.items():
             control.config(fg=mint if name==style else ink)
-    if not any(r==e.REMOTE for r,t in history):
+    context=e.question_context(profile.get('1.0','end'),history)
+    if not context:
         return
     reply.set()
     reply=Event()
@@ -101,8 +102,6 @@ def generate(style=None):
         return
     write(out,'',True)
     if local.get() and not audio: status.set('Local • Audio off')
-    context='Candidate facts and job description:\n'+profile.get('1.0','end')[:15000]
-    context+='\nConversation:\n'+'\n'.join(r+': '+t for r,t in history[-24:])
     e.launch(e.answer,credential(),mode.get(),context,send(reply),reply)
 
 def turn(role,text):
