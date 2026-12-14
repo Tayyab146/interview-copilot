@@ -66,6 +66,10 @@ def failure(err, key):
         if name == 'NotFoundError':
             return 'Run ollama pull '+LOCAL_MODEL+' in Command Prompt.'
         return 'Local mode failed. Check model downloads, devices and RAM. '+name
+    if name == 'AuthenticationError' or getattr(err,'status_code',0)==401:
+        if getattr(err,'code',None)=='invalid_api_key':
+            return 'OpenAI rejected this key. Replace the full API key, then restart listening.'
+        return 'Cloud authentication failed (401). Check your API key and project access, or select Local. Restart listening after changing keys.'
     code = getattr(err,'code',None)
     if code in ('insufficient_quota','billing_hard_limit_reached'):
         return 'API quota exhausted. Check API billing and project budget or use Local.'
@@ -82,6 +86,9 @@ def client(key):
         return OpenAI(api_key="local",base_url="http://127.0.0.1:11434/v1",
                       http_client=httpx.Client(trust_env=False,follow_redirects=False),
                       timeout=180,max_retries=0)
+    key = key.strip().strip('"').strip("'").strip()
+    if key.lower().startswith('bearer '):
+        key = key[7:].strip()
     return OpenAI(api_key=key, timeout=25, max_retries=0)
 
 def capture(stop, emit, key, mode=voices.SPLIT):
