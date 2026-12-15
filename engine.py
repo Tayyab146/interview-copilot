@@ -1,3 +1,4 @@
+import audio_inputs
 import voices
 import io, wave, re
 from collections import deque
@@ -135,9 +136,7 @@ def capture(stop, emit, key, mode=voices.SPLIT):
         gate = Gate(threshold)
         try:
             while not stop.is_set():
-                raw = stream.read(rate//20,exception_on_overflow=False)
-                if channels > 1:
-                    raw = memoryview(raw).cast('h')[::channels].tobytes()
+                raw = audio_inputs.read_block(stream, rate//20, channels)
                 chunk = gate.feed(raw)
                 if chunk:
                     jobs.put_nowait((role,chunk,rate,threshold))
@@ -145,7 +144,6 @@ def capture(stop, emit, key, mode=voices.SPLIT):
             emit('error','Audio interrupted • '+type(err).__name__)
             stop.set()
     try:
-        import pyaudiowpatch as pa
         if key is None:
             emit('live','Loading local speech model…')
             from faster_whisper import WhisperModel
@@ -164,15 +162,8 @@ def capture(stop, emit, key, mode=voices.SPLIT):
                 return
         if stop.is_set():
             return
-        with pa.PyAudio() as p, contextlib.ExitStack() as stack:
-            devices = voices.devices(p,mode)
-            sources = []
-            for role,d in devices:
-                rate, channels = int(d['defaultSampleRate']),int(d['maxInputChannels'])
-                s = p.open(format=pa.paInt16,channels=channels,rate=rate,input=True,
-                           input_device_index=d['index'],frames_per_buffer=rate//20)
-                stack.callback(s.close)
-                sources.append((s,role,rate,channels))
+        with contextlib.ExitStack() as stack:
+            sources = audio_inputs.open_inputs(mode, stack)
             threads = [Thread(target=reader,args=a,daemon=True) for a in sources]
             for t in threads:
                 t.start()
@@ -207,6 +198,8 @@ def capture(stop, emit, key, mode=voices.SPLIT):
                 stop.set()
                 for t in threads:
                     t.join()
+    except audio_inputs.AudioSetupError as err:
+        emit('error',str(err))
     except Exception as err:
         emit('error',failure(err,key))
     finally:

@@ -1,3 +1,4 @@
+import sys
 import voices
 import os, tkinter as tk
 from tkinter.scrolledtext import ScrolledText
@@ -7,12 +8,14 @@ import engine as e
 
 root=tk.Tk()
 root.title("Interview Copilot   /   DevOps + HPC")
-root.geometry("610x740")
+root.geometry('680x770' if sys.platform == 'darwin' else '610x740')
 root.minsize(490,540)
 root.attributes('-topmost',True)
 bg,card,ink,mint='#101824','#1c2a3b','#eef4ff','#6de4c1'
 root.configure(bg=bg,padx=16,pady=12)
-root.option_add('*Font','{Segoe UI} 10')
+mac = sys.platform == 'darwin'
+family = 'Helvetica' if mac else 'Segoe UI'
+root.option_add('*Font','Helvetica 13' if mac else '{Segoe UI} 10')
 events=SimpleQueue()
 history=[]
 local=tk.BooleanVar(value=True)
@@ -48,7 +51,7 @@ def button(parent,text,fn):
 
 def box(n,size=10):
     b=ScrolledText(root,height=n,bg=card,fg=ink,insertbackground=ink,wrap='word',
-                   relief='flat',padx=10,pady=6,font=('Segoe UI',size))
+                   relief='flat',padx=10,pady=6,font=(family,size+2 if mac else size))
     b.pack(fill='both',expand=size>10)
     return b
 
@@ -177,7 +180,7 @@ field=tk.Entry(config,textvariable=key,show='•',bg=card,fg=ink,insertbackgroun
 field.pack(side='left',fill='x',expand=True)
 button(config,'Reset',reset)
 toggle=button(config,'Start listening',start)
-source=tk.StringVar(value=voices.SYSTEM)
+source=tk.StringVar(value=voices.MIC if mac else voices.SYSTEM)
 inputs=row()
 label(inputs,'Audio   ')
 picker=tk.OptionMenu(inputs,source,*voices.MODES)

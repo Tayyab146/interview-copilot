@@ -1,4 +1,5 @@
-PyAudioWPatch>=0.2.12.7,<0.3
+PyAudioWPatch>=0.2.12.7,<0.3; sys_platform == "win32"
+sounddevice>=0.5.1,<0.6; sys_platform == "darwin"
 openai>=1.75,<3
 faster-whisper>=1.2,<2
 sherpa-onnx>=1.12,<2

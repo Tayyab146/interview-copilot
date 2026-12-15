@@ -1,17 +1,38 @@
-# Interview Copilot • Windows MVP
+# Interview Copilot for macOS and Windows
+
+## macOS quick start
+
+This is a Python desktop app. There is no signed installer. Install [Python 3.12 or 3.13 with Tk](https://www.python.org/downloads/macos/) from python.org. If model downloads report certificate errors, run Install Certificates.command in the corresponding Python folder under Applications.
+
+1. Extract the GitHub ZIP. In Terminal type `cd `, drag the extracted folder into Terminal and press Return.
+2. Run `bash start.command`. This creates .venv-mac and installs dependencies on first launch. You can also double-click start.command in Finder if macOS permits it.
+3. Choose Local or cloud as described below. Try a typed question first.
+4. For microphone only, select the physical mic in System Settings → Sound → Input. Allow microphone access for Terminal or the application that launches Python when prompted. Check Privacy & Security → Microphone if needed. Restart the launcher after permission changes.
+
+### Teams, Slack and other playback on Mac
+
+To capture playback, install [BlackHole 2ch](https://existential.audio/blackhole/). Open Audio MIDI Setup and use + → Create Multi-Output Device. Select your stereo headphones or built-in output as primary and include BlackHole 2ch. Match sample rates and enable drift correction on the secondary device. [Detailed routing guide](https://github.com/ExistentialAudio/BlackHole/wiki/Multi-Output-Device).
+
+Choose the Multi-Output Device as the call speaker or use it as the Mac output with the call set to system default. Keep the call microphone physical. The app reads BlackHole directly. Audio routed to this output from other apps can also be captured. Restore your usual output after the session.
+
+Use Separate sources for a local candidate with a remote interviewer. Use Teams / playback when both voices come through the call. For shared modes follow the enrollment instructions below. Test with a permitted practice call before relying on the labels. No Mac hardware tests have been performed in this build.
+
+## Windows quick start
 
 Install 64-bit Python 3.12 or 3.13 with Tk and the Python launcher on Windows 10/11. Extract the ZIP and double-click start.cmd. It installs dependencies into .venv. The launcher tries python on PATH first, then py -3.13 and py -3.12.
 
-Local mode is selected by default. Install Ollama for Windows, open it and run `ollama pull qwen2.5:3b` in Command Prompt. Type a question and press Enter. First use of Start listening downloads Faster-Whisper base.en. Local mode uses CPU transcription and the loopback Ollama server. No OpenAI credentials are needed. Switching modes clears the session.
+## AI setup on both platforms
+
+Local mode is selected by default. Install [Ollama](https://ollama.com/download) for your platform, open it and run `ollama pull qwen2.5:3b` in Terminal or Command Prompt. Type a question and press Enter. First use of Start listening downloads Faster-Whisper base.en. Local mode uses CPU transcription and the loopback Ollama server. No OpenAI credentials are needed. Switching modes clears the session.
 
 For cloud mode uncheck Local. Enter a billed OpenAI API key in the masked field or set OPENAI_API_KEY locally. Never commit keys. Paste relevant resume and job facts. Type "Why did NCCL fall back to TCP?" and press Enter. Select Short, Deep or Commands to regenerate. Reset between candidates. Close to clear the key.
 
 ## Audio check
 
-Use only for practice or explicitly permitted interviews. Get everyone's permission for voice matching, transcription and AI assistance. Close other playback apps. The selector uses Windows default devices.
+Use only for practice or explicitly permitted interviews. Get everyone's permission for voice matching, transcription and AI assistance. Close other playback apps. Windows uses the default devices. Mac playback uses BlackHole 2ch.
 
-* Teams / playback (default) captures all system playback. Select this if you hear both people through the same output. Match the Teams speaker device to the Windows default.
-* Microphone only captures both people from one mic.
+* Teams / playback (Windows default) captures all system playback. Select this if you hear both people through the same output. Match the Teams speaker device to the Windows default.
+* Microphone only (Mac default) captures both people from one mic.
 * Combined processes playback and mic separately against one voice profile. Use headphones to reduce duplicate audio.
 * Separate sources skips voice matching and assigns playback to interviewer and microphone to candidate.
 
