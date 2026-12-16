@@ -1,8 +1,12 @@
 # Interview Copilot for macOS and Windows
 
+## Python version selection
+
+Keep your current Python. Both launchers prefer an existing Python 3.12 or 3.13 with Tk. With a newer default such as 3.15 they use uv to download an isolated Python 3.13 runtime. First setup requires internet and either uv or pip. The runtime is cached by uv and the project uses its own virtual environment. Your default Python stays unchanged. Run the launcher instead of running app.py directly. If the download fails, install 64-bit Python 3.13 from python.org alongside your current version and relaunch.
+
 ## macOS quick start
 
-This is a Python desktop app. There is no signed installer. Install [Python 3.12 or 3.13 with Tk](https://www.python.org/downloads/macos/) from python.org. If model downloads report certificate errors, run Install Certificates.command in the corresponding Python folder under Applications.
+This is a Python desktop app. There is no signed installer. If you have no Python, install [Python 3.12 or 3.13 with Tk](https://www.python.org/downloads/macos/) from python.org. If model downloads report certificate errors, run Install Certificates.command in the corresponding Python folder under Applications.
 
 1. Extract the GitHub ZIP. In Terminal type `cd `, drag the extracted folder into Terminal and press Return.
 2. Run `bash start.command`. This creates .venv-mac and installs dependencies on first launch. You can also double-click start.command in Finder if macOS permits it.
@@ -19,7 +23,7 @@ Use Separate sources for a local candidate with a remote interviewer. Use Teams 
 
 ## Windows quick start
 
-Install 64-bit Python 3.12 or 3.13 with Tk and the Python launcher on Windows 10/11. Extract the ZIP and double-click start.cmd. It installs dependencies into .venv. The launcher tries python on PATH first, then py -3.13 and py -3.12.
+If you have no Python, install 64-bit Python 3.12 or 3.13 with Tk and the Python launcher on Windows 10/11. Extract the ZIP and double-click start.cmd. It installs dependencies into .venv. The launcher tries python on PATH first, then py -3.13 and py -3.12.
 
 ## AI setup on both platforms
 

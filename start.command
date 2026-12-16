@@ -8,16 +8,17 @@ check_python() {
 }
 py=.venv-mac/bin/python
 if ! check_python "$py"; then
-    for candidate in python3.13 python3.12 python3; do
+    for candidate in python3.13 python3.12 /Library/Frameworks/Python.framework/Versions/3.13/bin/python3 /Library/Frameworks/Python.framework/Versions/3.12/bin/python3 python3; do
         if check_python "$candidate"; then
-            "$candidate" -m venv .venv-mac
-            break
+            if "$candidate" -m venv .venv-mac; then
+                rm -f .venv-mac/installed.txt
+                break
+            fi
         fi
     done
 fi
 if ! check_python "$py"; then
-    echo 'Install Python 3.12 or 3.13 with Tk from https://www.python.org/downloads/macos/ and try again.'
-    exit 1
+    python3 bootstrap.py
 fi
 if ! cmp -s requirements.txt .venv-mac/installed.txt; then
     "$py" -m pip install -r requirements.txt

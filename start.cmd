@@ -13,7 +13,15 @@ for %%P in ("python" "py -3.13" "py -3.12") do (
         if not errorlevel 1 goto install
     )
 )
-echo Could not create the environment. Check Python 3.12 or 3.13 x64 with Tk.
+for %%P in ("python" "py -3") do (
+    %%~P -c "import sys; sys.exit(sys.version_info.major != 3)" >nul 2>&1
+    if not errorlevel 1 (
+        %%~P bootstrap.py
+        if errorlevel 1 goto fail
+        goto install
+    )
+)
+echo Install Python 3.13 x64 with Tk from python.org.
 goto fail
 :install
 "%VENV_PY%" -m pip install -r requirements.txt
