@@ -178,7 +178,7 @@ def capture(stop, emit, key, mode=voices.SPLIT):
                     if stop.is_set():
                         break
                     if matcher:
-                        role = matcher.identify(chunk,rate,threshold)
+                        role = matcher.route(role,chunk,rate,threshold)
                         if role is None:
                             emit('live','● Voice ready • listening' if matcher.reference is not None
                                  else '● Retry • candidate alone 6–10s')

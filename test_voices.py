@@ -26,3 +26,21 @@ class Shared(unittest.TestCase):
         for clip in (pcm,pcm*4,pcm[:16000]):
             self.assertEqual(m.identify(clip,16000,180),v.UNKNOWN)
         self.assertFalse(engine.triggers(v.UNKNOWN,'Why?'))
+
+    def test_playback_enrollment_and_fallback(self):
+        extractor = Mock()
+        matcher = v.Matcher(extractor)
+        pcm = np.full(16000,1200,dtype='<i2').tobytes()
+        def playback(data):
+            return matcher.route(engine.REMOTE,data,16000,180)
+        extractor.compute.side_effect = [[1,0],[1,0],[.35,.95],[1,0],[0,1],[0,1],[.35,.95]]
+        self.assertIsNone(playback(pcm))
+        self.assertIsNone(playback(pcm*4))
+        self.assertEqual(playback(pcm),engine.LOCAL)
+        for clip in (pcm[:16000],pcm,pcm*4,pcm):
+            role = playback(clip)
+            self.assertEqual(role,engine.REMOTE)
+            self.assertTrue(engine.triggers(role,'Why?'))
+        self.assertEqual(matcher.route(engine.LOCAL,pcm,16000,350),v.UNKNOWN)
+        extractor.is_ready.return_value = False
+        self.assertEqual(playback(pcm),engine.REMOTE)

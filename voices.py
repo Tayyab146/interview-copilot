@@ -55,6 +55,13 @@ class Matcher:
         length = np.linalg.norm(v)
         return v/length if np.isfinite(length) and length > 0 else None
 
+    def route(self, source, data, rate, threshold):
+        label = self.identify(data, rate, threshold)
+        # Playback defaults to interviewer only after enrollment. Keep mic uncertainty.
+        if source == 'Interviewer' and label == UNKNOWN:
+            return 'Interviewer'
+        return label
+
     def identify(self, data, rate, threshold):
         # Remove quiet blocks before estimating voiced duration.
         x = np.frombuffer(data,dtype='<i2').astype(np.float32)
