@@ -9,9 +9,21 @@
 .hero{display:grid;grid-template-columns: .94fr 1.06fr;align-items:center;gap:5%;padding:100px 0 110px}.kicker{color:#314ccc;letter-spacing:1.7px;font:700 13px monospace;text-transform:uppercase}h1,h2,h3,p{margin:0}h1{font-size:clamp(52px,5.65vw,82px);letter-spacing:-.068em;line-height:1.02;margin:22px 0 24px}h1 span{color:#3358e7}.intro{font-size:20px;color:#46516c;max-width:460px;line-height:1.55}.cta{background:#284fe5;color:white;text-decoration:none;gap:13px;width:fit-content;padding:17px 24px;border-radius:12px;font-weight:650;margin:30px 0 12px;box-shadow:0 5px 12px #203bc41a}.cta:hover{background:#1634b4}small{color:#58617b;font-size:14px}.stage{position:relative;isolation:isolate;background:linear-gradient(138deg,#c6daff,#819efd 63%,#4969ef);border-radius:30px;padding:70px 8%;overflow:hidden}.waves{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.window{background:#11182d;color:#f8fbff;border-radius:17px;box-shadow:0 23px 40px #12245655;overflow:hidden;border:1px solid #424f75}.bar{padding:16px 22px;border-bottom:1px solid #303952;font-weight:600;font-size:14px}.lights{color:#9daac6;letter-spacing:5px}.inside{padding:24px}.inside label{font:600 13px monospace;letter-spacing:1.4px;color:#8fa9ff}.inside h3{font-size:21px;line-height:1.32;letter-spacing:-.45px;margin:9px 0 20px}.reply{border-top:1px solid #303952;padding-top:16px}.reply label{color:#6fead0}.reply p{color:#e1e8fa;margin-top:8px;min-height:125px}.tools{display:flex;gap:9px;align-items:center;margin-top:20px;color:#c2cce4;font-size:14px}.tools button{color:white;border:1px solid #404b68;background:#222e49;border-radius:7px;padding:7px 12px}.tools button:last-child{margin-left:auto;background:#77edd1;color:#11243b;font-weight:650}.tools button:hover:enabled{filter:brightness(1.18)}
 section{padding:70px 0;border-top:1px solid #d5dbef}h2{font-size:clamp(34px,4vw,52px);letter-spacing:-.055em;line-height:1.14;margin:12px 0 32px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:5%}.steps p,details p{color:#46516c;margin:10px 0}.steps h3{letter-spacing:-.5px;font-size:21px}.steps a,details a{color:#244ac5}code{overflow-wrap:anywhere;font-size:14px}details{padding:18px 0;border-bottom:1px solid #d5dbef}summary{cursor:pointer;font-size:18px;font-weight:600}details p{max-width:800px}footer{padding:28px 0 40px;color:#515b77;font-size:14px}
 @media(max-width:900px){.hero,.steps{grid-template-columns:1fr;gap:36px}.hero,section{padding:52px 0}.wrap{max-width:630px}.intro{max-width:100%}.stage{padding:44px 6%}.reply p{min-height:0}nav{gap:16px}nav a:first-child{display:none}}@media(max-width:520px){header{height:72px}.brand{font-size:17px;gap:6px}.brand svg{width:28px}nav{font-size:14px}.hero{padding:42px 0}h1{font-size:clamp(42px,11vw,56px)}.intro{font-size:18px}.stage{padding:26px 4%}.inside,.bar{padding:16px}.tools{gap:6px}.tools button{padding:7px 8px}small{font-size:13px}.cta{padding:15px 19px}.inside h3{font-size:19px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:32px 0 22px}
+.plan{padding:clamp(20px,2.3vw,32px);background:white;border:1px solid #d5dbef;border-radius:20px;display:flex;flex-direction:column}
+.plan h3{font-size:24px;letter-spacing:-1px}.plan .line span{font-size:14px}
+.plan .price{font-size:44px;line-height:1.2;font-weight:700;letter-spacing:-2px;margin:22px 0 8px}
+.price span{font-size:16px;letter-spacing:0;font-weight:400}
+.plan p{margin-bottom:24px;color:#46516c}.plan a{margin-top:auto;display:block;text-align:center;text-decoration:none;padding:13px;border:1px solid #284fe5;border-radius:10px;color:#244ac5;font-weight:600}
+.plan a:hover{color:white;background:#244ac5}
+.pro{background:#142044;color:white;border-color:#142044}.pro p{color:#e2e8ff}.pro .line span{color:#77edd1}.pro a{background:#77edd1;color:#101938;border-color:transparent}.pro a:hover{background:#99ffe7;color:#101938}
+#plans h2{margin-bottom:14px}#plans>p{color:#46516c;max-width:780px}#plans>p a{color:#244ac5;overflow-wrap:anywhere}
+@media(max-width:900px){.plans{grid-template-columns:1fr;gap:15px}.plan .price{margin:12px 0 6px}.plan p{margin-bottom:18px}}
+@media(max-width:440px){nav a[href="#setup"]{display:none}nav{gap:10px}}
 </style></head>
 <body><div class="wrap">
-<header><a class="brand" href="#home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#284fe5" rx="12"/><path d="M9 18v5m5-10v14m6-19v24m6-18v12m5-9v6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>Interview Copilot</a><nav><a href="#demo">Demo</a><a href="#setup">Setup</a><a href="#faq">FAQ</a></nav></header>
+<header><a class="brand" href="#home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#284fe5" rx="12"/><path d="M9 18v5m5-10v14m6-19v24m6-18v12m5-9v6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>Interview Copilot</a><nav><a href="#demo">Demo</a><a href="#plans">Plans</a><a href="#setup">Setup</a><a href="#faq">FAQ</a></nav></header>
 <main id="home"><div class="hero"><div><div class="kicker">DevOps &amp; HPC · Windows beta</div>
 <h1>Practice your<br>answers <span>out loud.</span></h1>
 <p class="intro">Turn a mock interview into a live transcript. Get a suggested answer for each question, then go back and review it at your own pace.</p>
@@ -22,6 +34,22 @@ section{padding:70px 0;border-top:1px solid #d5dbef}h2{font-size:clamp(34px,4vw,
 <div class="inside"><div aria-live="polite"><label>INTERVIEWER</label><h3 id="q">How would you troubleshoot a pending Slurm job?</h3>
 <div class="reply"><label>SUGGESTED ANSWER</label><p id="a">I’d check the pending reason in squeue first. If it says Resources, I’d compare the job’s GPU and memory requests with what’s available on each node. Idle GPUs on different nodes won’t help if the job needs them all on one node.</p></div></div>
 <div class="tools"><button id="prev">Previous</button><span id="count">2 / 3</span><button id="next">Next</button><button id="copy">Copy</button></div></div></div></div></div>
+<section id="plans"><div class="kicker">Plans &amp; pricing</div>
+<h2>Start free or ask about a plan</h2>
+<p>The Windows beta is free to download. Pro and Team are previews. All prices are in US dollars.</p>
+<div class="plans">
+<article class="plan"><div class="line"><h3>Free beta</h3><span>Available now</span></div>
+<div class="price">$0</div><p>Practice with live transcription, suggested answers and session history. No card required.</p>
+<a href="InterviewCopilotSetup-0.2.1.exe" download>Download for Windows</a></article>
+<article class="plan pro"><div class="line"><h3>Pro</h3><span>Preview</span></div>
+<div class="price">$9 <span>/ month</span></div><p>For one person. Ask about individual access, launch timing and included features.</p>
+<a href="mailto:tayyabbaloch206@gmail.com?subject=Interview%20Copilot%20%7C%20Pro%20purchase%20inquiry&amp;body=Hello%2C%0D%0A%0D%0AI%E2%80%99m%20interested%20in%20Interview%20Copilot%20Pro%20at%20the%20preview%20price%20of%20USD%209%20per%20month%20for%20one%20user.%20Please%20send%20me%20availability%2C%20plan%20details%20and%20purchasing%20instructions.%0D%0A%0D%0AName%3A%20%0D%0AQuestions%3A%20">Email about Pro</a></article>
+<article class="plan"><div class="line"><h3>Team</h3><span>Preview</span></div>
+<div class="price">$29 <span>/ month</span></div><p>For five users. One monthly price for the whole group. Ask about team access and availability.</p>
+<a href="mailto:tayyabbaloch206@gmail.com?subject=Interview%20Copilot%20%7C%20Team%20purchase%20inquiry&amp;body=Hello%2C%0D%0A%0D%0AI%E2%80%99m%20interested%20in%20Interview%20Copilot%20Team%20at%20the%20preview%20price%20of%20USD%2029%20per%20month%20for%20five%20users.%20Please%20send%20me%20availability%2C%20plan%20details%20and%20purchasing%20instructions.%0D%0A%0D%0AName%3A%20%0D%0AOrganization%3A%20%0D%0AQuestions%3A%20">Email about Team</a></article>
+</div>
+<p>Each email button opens a draft to <a href="mailto:tayyabbaloch206@gmail.com">tayyabbaloch206@gmail.com</a>. Sending an inquiry won’t start a subscription or charge you. OpenAI API usage is billed separately.</p>
+</section>
 <section id="setup"><div class="kicker">Quick start</div><h2>From download to first question</h2><div class="steps">
 <div><h3>Run the installer</h3><p>Open InterviewCopilotSetup-0.2.1.exe and confirm installation. Stay online while it sets up Python and downloads dependencies. The app opens automatically and appears in your Start menu.</p></div>
 <div><h3>Choose how to run AI</h3><p>For local answers, install <a href="https://ollama.com/download/windows">Ollama</a> and run <code>ollama pull qwen2.5:3b</code>. For cloud answers, uncheck Local and enter your own <a href="https://platform.openai.com/api-keys">OpenAI API key</a>. API usage is billed separately.</p></div>
