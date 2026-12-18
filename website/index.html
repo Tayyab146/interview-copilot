@@ -21,7 +21,7 @@ section{padding:70px 0;border-top:1px solid #d5dbef}h2{font-size:clamp(34px,4vw,
 #plans h2{margin-bottom:14px}#plans>p{color:#46516c;max-width:780px}#plans>p a{color:#244ac5;overflow-wrap:anywhere}
 @media(max-width:900px){.plans{grid-template-columns:1fr;gap:15px}.plan .price{margin:12px 0 6px}.plan p{margin-bottom:18px}}
 @media(max-width:440px){nav a[href="#setup"]{display:none}nav{gap:10px}}
-</style></head>
+</style><link rel="stylesheet" href="/chat.css"><script defer src="/chat.js"></script></head>
 <body><div class="wrap">
 <header><a class="brand" href="#home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#284fe5" rx="12"/><path d="M9 18v5m5-10v14m6-19v24m6-18v12m5-9v6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>Interview Copilot</a><nav><a href="#demo">Demo</a><a href="#plans">Plans</a><a href="#setup">Setup</a><a href="#faq">FAQ</a></nav></header>
 <main id="home"><div class="hero"><div><div class="kicker">DevOps &amp; HPC · Windows beta</div>
@@ -43,12 +43,12 @@ section{padding:70px 0;border-top:1px solid #d5dbef}h2{font-size:clamp(34px,4vw,
 <a href="InterviewCopilotSetup-0.2.1.exe" download>Download for Windows</a></article>
 <article class="plan pro"><div class="line"><h3>Pro</h3><span>Preview</span></div>
 <div class="price">$9 <span>/ month</span></div><p>For one person. Ask about individual access, launch timing and included features.</p>
-<a href="mailto:tayyabbaloch206@gmail.com?subject=Interview%20Copilot%20%7C%20Pro%20purchase%20inquiry&amp;body=Hello%2C%0D%0A%0D%0AI%E2%80%99m%20interested%20in%20Interview%20Copilot%20Pro%20at%20the%20preview%20price%20of%20USD%209%20per%20month%20for%20one%20user.%20Please%20send%20me%20availability%2C%20plan%20details%20and%20purchasing%20instructions.%0D%0A%0D%0AName%3A%20%0D%0AQuestions%3A%20">Email about Pro</a></article>
+<a href="#chat" data-plan="Pro">Chat about Pro</a></article>
 <article class="plan"><div class="line"><h3>Team</h3><span>Preview</span></div>
 <div class="price">$29 <span>/ month</span></div><p>For five users. One monthly price for the whole group. Ask about team access and availability.</p>
-<a href="mailto:tayyabbaloch206@gmail.com?subject=Interview%20Copilot%20%7C%20Team%20purchase%20inquiry&amp;body=Hello%2C%0D%0A%0D%0AI%E2%80%99m%20interested%20in%20Interview%20Copilot%20Team%20at%20the%20preview%20price%20of%20USD%2029%20per%20month%20for%20five%20users.%20Please%20send%20me%20availability%2C%20plan%20details%20and%20purchasing%20instructions.%0D%0A%0D%0AName%3A%20%0D%0AOrganization%3A%20%0D%0AQuestions%3A%20">Email about Team</a></article>
+<a href="#chat" data-plan="Team">Chat about Team</a></article>
 </div>
-<p>Each email button opens a draft to <a href="mailto:tayyabbaloch206@gmail.com">tayyabbaloch206@gmail.com</a>. Sending an inquiry won’t start a subscription or charge you. OpenAI API usage is billed separately.</p>
+<p>Ask about a plan in private chat. Return here in the same browser to check for replies. No payment is taken. OpenAI API usage is billed separately.</p>
 </section>
 <section id="setup"><div class="kicker">Quick start</div><h2>From download to first question</h2><div class="steps">
 <div><h3>Run the installer</h3><p>Open InterviewCopilotSetup-0.2.1.exe and confirm installation. Stay online while it sets up Python and downloads dependencies. The app opens automatically and appears in your Start menu.</p></div>
@@ -71,4 +71,12 @@ el('prev').onclick=()=>show(i-1);el('next').onclick=()=>show(i+1);
 el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('a').textContent);el('copy').textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents(el('a'));getSelection().removeAllRanges();getSelection().addRange(r);el('copy').textContent='Ctrl+C'}setTimeout(()=>el('copy').textContent='Copy',1600)};
 document.querySelector('[href="#verify"]').onclick=()=>el('verify').open=true;
 if(location.hash==='#verify')el('verify').open=true;
-</script></body></html>
+</script><button id="bubble" aria-controls="support" aria-expanded="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 15a3 3 0 0 1-3 3H9l-6 4V6a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3zM7 9h9M7 13h6"/></svg>Chat with us</button>
+<aside hidden id="support" aria-label="Support chat">
+<div class="chatTop"><b id="chatTitle">Interview Copilot support</b><button id="closeChat" aria-label="Close chat">×</button></div>
+<p id="hint">Leave a message for the team. Replies may take time. Return in this browser within 30 days to check for a reply. Messages are saved on the server. Never send passwords or API keys.</p>
+<a hidden id="login" target="_top" href="/signin-with-chatgpt?return_to=%2Finbox">Sign in with ChatGPT</a>
+<select hidden id="threads" aria-label="Conversations"></select>
+<div id="feed" role="log" aria-live="polite"></div><div id="feedback" role="status"></div>
+<form id="compose"><textarea id="draft" aria-label="Message" maxlength="1500" rows="2" placeholder="Write a message…" required></textarea><button id="submitChat">Send</button></form>
+</aside></body></html>
