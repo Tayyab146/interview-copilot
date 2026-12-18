@@ -20,5 +20,4 @@ if errorlevel 1 goto fail
 exit /b 0
 :fail
 echo Check internet connectivity and install Python 3.13 x64 with Tk from python.org before retrying.
-pause
 exit /b 1

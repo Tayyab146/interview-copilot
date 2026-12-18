@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import subprocess, os, hashlib, struct
 
 root=Path(__file__).resolve().parents[1]
-files=['app.py','engine.py','responses.py','voices.py','audio_inputs.py','requirements.txt','windows/prepare.cmd','windows/finish.cmd']
+files=['app.py','engine.py','responses.py','voices.py','audio_inputs.py','requirements.txt','windows/prepare.cmd','windows/finish.cmd','windows/launch.py']
 output=root/'windows'/'InterviewCopilotSetup.exe'
 def run(*args):
     subprocess.run(args,check=True)
@@ -49,4 +49,5 @@ with TemporaryDirectory() as tmp:
         run('ld','-mi386pep','--subsystem','console','--no-insert-timestamp','--image-base','0x140000000','--dynamicbase','--nxcompat','-e','start','setup.obj','res.obj',*libs,'-o',str(output))
     binary=output.read_bytes()
     assert binary[:2]==b'MZ' and all(d in binary for d in payload)
+    run('python3',str(root/'windows/verify.py'),str(output),str(len(files)))
     print(hashlib.sha256(binary).hexdigest())
