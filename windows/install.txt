@@ -1,0 +1,5 @@
+Interview Copilot for Windows x64
+
+Requires internet. Setup uses Python 3.13 or 3.12 with Tk. If missing, it uses Windows Package Manager to install Python 3.13 for this user. Python packages download from PyPI. Python and model caches remain after uninstall.
+
+Local answers require Ollama and qwen2.5:3b. Cloud mode requires your own paid OpenAI API access. Only use with permission from all participants. Cloud mode sends audio, profile and transcript data to OpenAI. Voice recognition can make mistakes.
