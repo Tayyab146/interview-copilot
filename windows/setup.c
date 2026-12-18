@@ -14,9 +14,10 @@ const W folder[]=L"Interview Copilot";
 const W envname[]=L"LOCALAPPDATA";
 const W mode[]=L"wb";
 const W finish[]=L"cmd.exe /d /c finish.cmd";
-const W error[]=L"Setup could not finish. Check your internet connection, install Python 3.13 x64 with Tk from python.org and retry.";
+const W error[]=L"Setup could not finish. Check the installation folder in File Explorer:\n%LOCALAPPDATA%\\Interview Copilot\n\nOpen setup.log there if available. Check your connection and Python 3.13 installation before retrying.";
 const W prompt[]=L"Install Interview Copilot for this user and launch it?\n\nSetup writes to %LOCALAPPDATA%\\Interview Copilot and creates a Start menu shortcut. It downloads Python 3.13 via WinGet if needed, plus Python packages from PyPI. Close any previous instance before continuing.\n\nLocal answers require Ollama. Cloud mode requires your own OpenAI key. Only use with everyone's permission.";
-static int save(const W *name, const unsigned char *bytes, unsigned count) {
+// Keep external linkage so ELF to COFF conversion retains the function relocation.
+int save(const W *name, const unsigned char *bytes, unsigned count) {
     void *f=_wfopen(name,mode);
     if (!f) return 0;
     int ok=fwrite(bytes,1,count,f)==count;
