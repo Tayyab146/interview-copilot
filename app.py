@@ -1,3 +1,4 @@
+from responses import Responses
 import sys
 import voices
 import os, tkinter as tk
@@ -18,6 +19,7 @@ family = 'Helvetica' if mac else 'Segoe UI'
 root.option_add('*Font','Helvetica 13' if mac else '{Segoe UI} 10')
 events=SimpleQueue()
 history=[]
+answers=Responses()
 local=tk.BooleanVar(value=True)
 def credential():
     return None if local.get() else key.get().strip()
@@ -86,6 +88,26 @@ def write(b,s,clear=False):
     b.see('end')
     b.config(state='disabled')
 
+def navigation():
+    count=len(answers.items)
+    back.config(state='normal' if answers.index>0 else 'disabled')
+    for control in (forward,latest):
+        control.config(state='disabled' if answers.latest else 'normal')
+    position.config(text=f'Answer {answers.index+1} of {count}')
+
+def browse(step):
+    answers.move(step)
+    write(out,answers.visible,True)
+    copy_button.config(state='normal' if answers.visible else 'disabled')
+    out.yview_moveto(0)
+    navigation()
+
+def display_error(message):
+    if answers.items:
+        write(log,'Copilot • '+message+'\n')
+    else:
+        write(out,message,True)
+
 def send(source):
     return lambda kind,value:events.put((source,kind,value))
 
@@ -101,9 +123,8 @@ def generate(style=None):
     reply.set()
     reply=Event()
     if credential() == '':
-        write(out,'Enter an OpenAI API key above to get suggestions.',True)
+        display_error('Enter an OpenAI API key above to get suggestions.')
         return
-    write(out,'',True)
     if local.get() and not audio: status.set('Local • Audio off')
     e.launch(e.answer,credential(),mode.get(),context,send(reply),reply)
 
@@ -148,6 +169,8 @@ def global_start():
 def reset():
     halt()
     history.clear()
+    answers.clear()
+    navigation()
     for b in (log,out):
         write(b,'',True)
     profile.delete('1.0','end')
@@ -157,8 +180,17 @@ def reset():
 def poll():
     while not events.empty():
         src,k,v=events.get()
-        if src is reply and not src.is_set() and k=='token':
-            write(out,v)
+        if src is reply and not src.is_set():
+            if k=='error':
+                display_error(v)
+            elif k=='token':
+                first=answers.stream is not src
+                if answers.append(src,v):
+                    if first:
+                        write(out,'',True)
+                    write(out,v)
+                if first and answers.stream is src:
+                    navigation()
         elif src is audio:
             if k in (e.LOCAL,e.REMOTE,voices.UNKNOWN):
                 turn(k,v)
@@ -167,7 +199,7 @@ def poll():
             elif k in ('ended','error'):
                 halt()
                 status.set('Audio stopped')
-                if v: write(out,v,True)
+                if v: display_error(v)
     root.after(40,poll)
 
 top=row()
@@ -201,7 +233,13 @@ styles={}
 for m in e.MODES:
     styles[m]=button(controls,m,lambda x=m:generate(x))
 styles[mode.get()].config(fg=mint)
-copy_button=tk.Button(controls,text='Copy',width=8,command=copy_response,
+nav=row()
+back=button(nav,'←',lambda:browse(-1))
+position=tk.Label(nav,bg=bg,fg=mint,width=17)
+position.pack(side='left')
+forward=button(nav,'→',lambda:browse(1))
+latest=button(nav,'Latest',lambda:browse(len(answers.items)))
+copy_button=tk.Button(nav,text='Copy',width=8,command=copy_response,
                       bg=mint,fg=bg,relief='flat',state='disabled')
 copy_button.pack(side='right')
 out=box(7,13)

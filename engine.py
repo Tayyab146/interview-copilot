@@ -217,4 +217,4 @@ def answer(key, mode, context, emit, cancel):
                 if part.choices:
                     emit('token',part.choices[0].delta.content or '')
     except Exception as err:
-        emit('token',failure(err,key))
+        emit('error',failure(err,key))
