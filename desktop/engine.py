@@ -95,6 +95,41 @@ def launch(fn,*args):
 
 LOCAL_MODEL = 'qwen2.5:3b'
 
+class KeyFormatError(ValueError):
+    pass
+
+def clean_key(value):
+    value = value.strip().strip("\"'").strip()
+    value = re.sub(r'^(?:export\s+)?OPENAI_API_KEY\s*=\s*','',value,flags=re.I)
+    value = re.sub(r'^(?:Authorization:\s*)?Bearer\s+','',value,flags=re.I)
+    value = value.strip().strip("\"'").strip()
+    if not re.fullmatch(r'sk-[A-Za-z0-9_-]{16,}',value) or value.count('sk-proj-')>1:
+        raise KeyFormatError()
+    return value
+
+def auth_message(err):
+    # Only return fixed messages. Provider errors can echo credentials.
+    detail = (str(getattr(err,'code',''))+' '+str(err)).lower()
+    if any(term in detail for term in ('ip_not_authorized','ip not authorized','ip allowlist','ip_not_allowed')):
+        return '401 • Network IP not authorized. Check the project or organization IP allowlist.'
+    if 'invalid_api_key' in detail or 'incorrect api key' in detail or 'revoked' in detail:
+        return '401 • Key rejected. Check that the complete project key is active and was copied once.'
+    if 'organization' in detail or 'organisation' in detail or 'project' in detail:
+        return '401 • Check your membership and project access in the OpenAI API dashboard.'
+    return '401 • Authentication rejected. Check project membership, allowed network and key status.'
+
+def check_key(key, emit):
+    try:
+        with client(key) as api:
+            api.models.list()
+        message='Model list accessible. Try a typed question, then audio. Their permissions can differ.'
+    except Exception as err:
+        if getattr(err,'status_code',None)==403:
+            message='403 • Model list access denied. Restricted keys may still work for answers or audio.'
+        else:
+            message=failure(err,key)
+    emit('diagnostic','Key check • '+message)
+
 def failure(err, key):
     name = type(err).__name__
     if key is None:
@@ -103,10 +138,12 @@ def failure(err, key):
         if name == 'NotFoundError':
             return 'Run ollama pull '+LOCAL_MODEL+' in Command Prompt.'
         return 'Local mode failed. Check model downloads, devices and RAM. '+name
+    if isinstance(err,KeyFormatError):
+        return 'Paste one complete OpenAI secret key. Masked or incomplete values cannot be used.'
     if name == 'AuthenticationError' or getattr(err,'status_code',0)==401:
-        if getattr(err,'code',None)=='invalid_api_key':
-            return 'OpenAI rejected this key. Replace the full API key, then restart listening.'
-        return 'Cloud authentication failed (401). Check your API key and project access, or select Local. Restart listening after changing keys.'
+        return auth_message(err)
+    if getattr(err,'status_code',None)==403:
+        return '403 • Access denied. Check project permissions for this operation.'
     code = getattr(err,'code',None)
     if code in ('insufficient_quota','billing_hard_limit_reached'):
         return 'API quota exhausted. Check API billing and project budget or use Local.'
@@ -123,10 +160,13 @@ def client(key):
         return OpenAI(api_key="local",base_url="http://127.0.0.1:11434/v1",
                       http_client=httpx.Client(trust_env=False,follow_redirects=False),
                       timeout=180,max_retries=0)
-    key = key.strip().strip('"').strip("'").strip()
-    if key.lower().startswith('bearer '):
-        key = key[7:].strip()
-    return OpenAI(api_key=key, timeout=25, max_retries=0)
+    import httpx
+    api = OpenAI(api_key=clean_key(key),base_url='https://api.openai.com/v1',
+                 http_client=httpx.Client(follow_redirects=False),timeout=25,max_retries=0)
+    # Use the project bound to the key, ignoring stale SDK environment defaults.
+    api.organization = None
+    api.project = None
+    return api
 
 def capture(stop, emit, key, mode=voices.SPLIT):
     import contextlib
@@ -201,7 +241,7 @@ def capture(stop, emit, key, mode=voices.SPLIT):
     except audio_inputs.AudioSetupError as err:
         emit('error',str(err))
     except Exception as err:
-        emit('error',failure(err,key))
+        emit('error','Audio • '+failure(err,key))
     finally:
         emit('ended','')
 
@@ -217,4 +257,4 @@ def answer(key, mode, context, emit, cancel):
                 if part.choices:
                     emit('token',part.choices[0].delta.content or '')
     except Exception as err:
-        emit('error',failure(err,key))
+        emit('error','Answer • '+failure(err,key))

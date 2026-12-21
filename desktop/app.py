@@ -27,10 +27,11 @@ def credential():
 def switch():
     reset()
     field.config(state='disabled' if local.get() else 'normal')
+    check_button.config(state='disabled' if local.get() else 'normal',text='Check key')
     notice.set('Everyone agrees to local voice matching and AI assistance.' if local.get()
                else 'Everyone agrees to local voice matching, AI help and sending audio, profile and transcript to OpenAI.')
     write(out,'Local • Start Ollama and run ollama pull qwen2.5:3b. First listen downloads the speech model.' if local.get()
-          else 'Cloud • Enter an OpenAI API key. Audio, context and questions are sent to OpenAI.',True)
+          else 'Cloud • Paste one OpenAI project key. Check key contacts api.openai.com for the model list only.',True)
 
 audio=None
 reply=Event()
@@ -167,7 +168,10 @@ def global_start():
     e.launch(e.capture,audio,send(audio),credential(),source.get())
 
 def reset():
+    global diagnostic
+    diagnostic=None
     halt()
+    invalidate_check()
     history.clear()
     answers.clear()
     navigation()
@@ -177,10 +181,32 @@ def reset():
     entry.delete(0,'end')
     consent.set(False)
 
+diagnostic=None
+
+def invalidate_check(*args):
+    global diagnostic
+    diagnostic=None
+    if audio is not None and not local.get():
+        halt()
+        status.set('Key changed • restart listening')
+    check_button.config(state='disabled' if local.get() else 'normal',text='Check key')
+
+def verify_key():
+    global diagnostic
+    if not credential():
+        display_error('Enter an OpenAI project key first.')
+        return
+    diagnostic=Event()
+    check_button.config(state='disabled',text='Checking…')
+    e.launch(e.check_key,credential(),send(diagnostic))
+
 def poll():
     while not events.empty():
         src,k,v=events.get()
-        if src is reply and not src.is_set():
+        if src is diagnostic and k=='diagnostic':
+            check_button.config(state='normal',text='Check key')
+            display_error(v)
+        elif src is reply and not src.is_set():
             if k=='error':
                 display_error(v)
             elif k=='token':
@@ -208,8 +234,10 @@ tk.Label(top,textvariable=status,bg=bg,fg=ink).pack(side='right')
 config=row()
 tk.Checkbutton(config,text='Local',variable=local,command=switch,bg=bg,fg=mint,selectcolor=card).pack(side='left')
 label(config,'API key   ')
-field=tk.Entry(config,textvariable=key,show='•',bg=card,fg=ink,insertbackground=ink)
+field=tk.Entry(config,width=8,textvariable=key,show='•',bg=card,fg=ink,insertbackground=ink)
 field.pack(side='left',fill='x',expand=True)
+check_button=button(config,'Check key',verify_key)
+key.trace_add('write',invalidate_check)
 button(config,'Reset',reset)
 toggle=button(config,'Start listening',start)
 source=tk.StringVar(value=voices.MIC if mac else voices.SYSTEM)
