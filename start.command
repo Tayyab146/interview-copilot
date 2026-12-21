@@ -18,10 +18,10 @@ if ! check_python "$py"; then
     done
 fi
 if ! check_python "$py"; then
-    python3 bootstrap.py
+    python3 desktop/bootstrap.py
 fi
 if ! cmp -s requirements.txt .venv-mac/installed.txt; then
     "$py" -m pip install -r requirements.txt
     cp requirements.txt .venv-mac/installed.txt
 fi
-"$py" app.py
+"$py" desktop/app.py

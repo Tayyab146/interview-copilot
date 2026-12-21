@@ -6,3 +6,8 @@ dist/
 *.spec
 .venv-mac/
 /windows/*.exe
+
+# Generated release files
+/windows/Output/
+/website/public/*.exe
+/website/public/*.zip

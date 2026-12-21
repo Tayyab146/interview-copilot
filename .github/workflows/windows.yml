@@ -1,7 +1,7 @@
 name: Windows installer
 on:
   push:
-    paths: ['windows/**', '.github/workflows/windows.yml']
+    paths: ['desktop/**', 'tests/**', 'requirements.txt', 'windows/**', '.github/workflows/windows.yml']
   workflow_dispatch:
 permissions:
   contents: read

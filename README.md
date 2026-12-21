@@ -1,8 +1,20 @@
 # Interview Copilot for macOS and Windows
 
+## Project layout
+
+| Location | Contents |
+| --- | --- |
+| [desktop/](desktop/) | Overlay, AI responses, audio capture, voice matching and Python setup |
+| [tests/](tests/) | Desktop regression tests |
+| [windows/](windows/README.md) | Windows installer sources and build instructions |
+| [website/](website/README.md) | Download site, support inbox, database migrations and web tests |
+| [.github/workflows/](.github/workflows/) | Windows build automation |
+
+Run `start.cmd` on Windows or `bash start.command` on macOS from the extracted project. Keep the folders together. Both launchers use the root `requirements.txt`.
+
 ## Python version selection
 
-Keep your current Python. Both launchers prefer an existing Python 3.12 or 3.13 with Tk. With a newer default such as 3.15 they use uv to download an isolated Python 3.13 runtime. First setup requires internet and either uv or pip. The runtime is cached by uv and the project uses its own virtual environment. Your default Python stays unchanged. Run the launcher instead of running app.py directly. If the download fails, install 64-bit Python 3.13 from python.org alongside your current version and relaunch.
+Keep your current Python. Both launchers prefer an existing Python 3.12 or 3.13 with Tk. With a newer default such as 3.15 they use uv to download an isolated Python 3.13 runtime. First setup requires internet and either uv or pip. The runtime is cached by uv and the project uses its own virtual environment. Your default Python stays unchanged. Run the launcher instead of running desktop/app.py directly. If the download fails, install 64-bit Python 3.13 from python.org alongside your current version and relaunch.
 
 ## macOS quick start
 
@@ -48,4 +60,4 @@ In cloud mode the app sends English speech clips to OpenAI and includes profile 
 
 ## Development
 
-Run python -m unittest -v under Python 3.12 or 3.13. For an optional Windows executable run .venv\\Scripts\\python -m pip install pyinstaller then .venv\\Scripts\\pyinstaller --onefile --windowed --collect-all pyaudiowpatch --name InterviewCopilot app.py. Test dist/InterviewCopilot.exe before distributing.
+Run python -m unittest -v under Python 3.12 or 3.13. For an optional Windows executable run .venv\\Scripts\\python -m pip install pyinstaller then .venv\\Scripts\\pyinstaller --onefile --windowed --collect-all pyaudiowpatch --name InterviewCopilot desktop/app.py. Test dist/InterviewCopilot.exe before distributing.

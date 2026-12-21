@@ -11,11 +11,11 @@ WizardStyle=modern
 DisableProgramGroupPage=yes
 InfoBeforeFile=install.txt
 [Files]
-Source: "..\app.py"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\audio_inputs.py"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\engine.py"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\voices.py"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\responses.py"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\desktop\app.py"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\desktop\audio_inputs.py"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\desktop\engine.py"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\desktop\voices.py"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\desktop\responses.py"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\requirements.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "prepare.cmd"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]

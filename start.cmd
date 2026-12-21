@@ -16,7 +16,7 @@ for %%P in ("python" "py -3.13" "py -3.12") do (
 for %%P in ("python" "py -3") do (
     %%~P -c "import sys; sys.exit(sys.version_info.major != 3)" >nul 2>&1
     if not errorlevel 1 (
-        %%~P bootstrap.py
+        %%~P desktop\bootstrap.py
         if errorlevel 1 goto fail
         goto install
     )
@@ -26,7 +26,7 @@ goto fail
 :install
 "%VENV_PY%" -m pip install -r requirements.txt
 if errorlevel 1 goto fail
-"%VENV_PY%" app.py
+"%VENV_PY%" desktop\app.py
 if errorlevel 1 goto fail
 exit /b 0
 :fail
