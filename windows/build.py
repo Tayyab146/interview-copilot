@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import subprocess, os, hashlib, struct
 
 root=Path(__file__).resolve().parents[1]
-files=['app.py','engine.py','responses.py','voices.py','audio_inputs.py','requirements.txt','windows/prepare.cmd','windows/finish.cmd','windows/launch.py']
+files=['desktop/app.py','desktop/engine.py','desktop/responses.py','desktop/voices.py','desktop/audio_inputs.py','requirements.txt','windows/prepare.cmd','windows/finish.cmd','windows/launch.py']
 output=root/'windows'/'InterviewCopilotSetup.exe'
 def run(*args):
     subprocess.run(args,check=True)
